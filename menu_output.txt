@@ -1,0 +1,94 @@
+﻿node : (node:1884) Warning: 
+SECURITY WARNING: The SSL 
+modes 'prefer', 'require', 
+and 'verify-ca' are treated 
+as aliases for 'verify-full'.
+At line:1 char:1
++ node check_menu.js > d:\har
+itot\server\menu_check_output
+.txt 2>&1
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~
+    + CategoryInfo           
+   : NotSpecified: ((node:1  
+  884) War... 'verify-full   
+ '.:String) [], RemoteExc    
+eption
+    + FullyQualifiedErrorId  
+   : NativeCommandError
+ 
+In the next major version 
+(pg-connection-string v3.0.0 
+and pg v9.0.0), these modes 
+will adopt standard libpq 
+semantics, which have weaker 
+security guarantees.
+
+To prepare for this change:
+- If you want the current 
+behavior, explicitly use 
+'sslmode=verify-full'
+- If you want libpq 
+compatibility now, use 'useli
+bpqcompat=true&sslmode=requir
+e'
+
+See https://www.postgresql.or
+g/docs/current/libpq-ssl.html
+ for libpq SSL mode 
+definitions.
+(Use `node --trace-warnings 
+...` to show where the 
+warning was created)
+≡ƒôª Connected to Neon PostgreSQL
+≡ƒöì Query (475ms): SELECT id, name, category, price, status, image FROM menu_items ORDER BY categor
+
+=== MENU ITEMS IN DATABASE ===
+
+1. [beverages] Badam Milk - Γé╣35.00 (Available) | image: NO
+2. [beverages] Badam Milk - Γé╣35.00 (Available) | image: NO
+3. [beverages] Coffee - Γé╣30.00 (Available) | image: NO
+4. [beverages] Coffee - Γé╣30.00 (Available) | image: NO
+5. [combo] Tea + Bajji - Γé╣40.00 (Available) | image: NO
+6. [combo] Tea + Bajji - Γé╣40.00 (Available) | image: NO
+7. [combo] Tea + Samosa - Γé╣35.00 (Available) | image: NO
+8. [combo] Tea + Samosa - Γé╣35.00 (Available) | image: NO
+9. [snacks] Bajji - Γé╣25.00 (Available) | image: NO
+10. [snacks] Bajji - Γé╣25.00 (Available) | image: NO
+11. [snacks] Biscuit - Γé╣10.00 (Available) | image: NO
+12. [snacks] Biscuit - Γé╣10.00 (Available) | image: NO
+13. [snacks] Samosa - Γé╣20.00 (Available) | image: NO
+14. [snacks] Samosa - Γé╣20.00 (Available) | image: NO
+15. [snacks] Vada - Γé╣15.00 (Available) | image: NO
+16. [snacks] Vada - Γé╣15.00 (Available) | image: NO
+17. [tea] Black Tea - Γé╣15.00 (Available) | image: NO
+18. [tea] Black Tea - Γé╣15.00 (Available) | image: NO
+19. [tea] Cardamom Tea - Γé╣25.00 (Available) | image: NO
+20. [tea] Cardamom Tea - Γé╣25.00 (Available) | image: NO
+21. [tea] Ginger Tea - Γé╣25.00 (Available) | image: NO
+22. [tea] Ginger Tea - Γé╣25.00 (Available) | image: NO
+23. [tea] Green Tea - Γé╣30.00 (Available) | image: NO
+24. [tea] Green Tea - Γé╣30.00 (Available) | image: NO
+25. [tea] Lemon Tea - Γé╣20.00 (Available) | image: NO
+26. [tea] Lemon Tea - Γé╣20.00 (Available) | image: NO
+27. [tea] Masala Tea - Γé╣20.00 (Available) | image: NO
+28. [tea] Masala Tea - Γé╣20.00 (Available) | image: NO
+
+Total: 28 items
+≡ƒöì Query (58ms): SELECT category, count(*) as cnt FROM menu_items GROUP BY category ORDER BY cate
+
+=== CATEGORIES ===
+  beverages: 4 items
+  combo: 4 items
+  snacks: 8 items
+  tea: 12 items
+≡ƒöì Query (54ms): SELECT EXISTS (SELECT FROM information_schema.tables WHERE table_name = 'otps')
+
+OTPs table exists: true
+≡ƒöì Query (53ms): SELECT EXISTS (SELECT FROM information_schema.tables WHERE table_name = 'favorit
+Favorites table exists: true
+≡ƒöì Query (56ms): SELECT id, phone, name FROM customers
+
+=== CUSTOMERS ===
+  f120e460-5960-4345-90a6-f125717a87f7: Test Customer (9876543210)
