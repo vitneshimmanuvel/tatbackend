@@ -70,4 +70,43 @@ router.get('/stats', authenticate, authorize('admin'), async (req, res) => {
     }
 });
 
+// GET /api/dashboard/items — Sales analytics for each menu item
+router.get('/items', authenticate, authorize('admin'), async (req, res) => {
+    try {
+        const result = await query(`
+            SELECT 
+                mi.id, 
+                mi.name, 
+                mi.category,
+                mi.image_url,
+                mi.price as current_price,
+                COALESCE(SUM(oi.quantity), 0) as total_sold,
+                COALESCE(SUM(oi.quantity * oi.price), 0) as total_revenue,
+                COUNT(DISTINCT o.id) as order_count
+            FROM menu_items mi
+            LEFT JOIN order_items oi ON mi.id = oi.menu_item_id
+            LEFT JOIN orders o ON oi.order_id = o.id AND o.status = 'delivered'
+            GROUP BY mi.id, mi.name, mi.category, mi.image_url, mi.price
+            ORDER BY total_sold DESC
+        `);
+
+        res.json({
+            success: true,
+            data: result.rows.map(row => ({
+                id: row.id,
+                name: row.name,
+                category: row.category,
+                imageUrl: row.image_url,
+                currentPrice: parseFloat(row.current_price),
+                totalSold: parseInt(row.total_sold),
+                totalRevenue: parseFloat(row.total_revenue),
+                orderCount: parseInt(row.order_count)
+            }))
+        });
+    } catch (error) {
+        console.error('Item analytics error:', error);
+        res.status(500).json({ success: false, message: 'Failed to fetch item analytics' });
+    }
+});
+
 module.exports = router;

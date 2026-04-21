@@ -18,25 +18,51 @@ router.post('/send-otp', async (req, res) => {
             return res.status(400).json({ success: false, message: 'Valid phone number is required' });
         }
 
-        // Generate dummy OTP (always 1234 for dev)
-        const otpCode = '1234'; // Dummy OTP
+        // Generate a 4-digit random OTP
+        const otpCode = Math.floor(1000 + Math.random() * 9000).toString();
         const expiresAt = new Date(Date.now() + 5 * 60 * 1000); // 5 min expiry
 
         // Clear old OTPs for this phone
         await query('DELETE FROM otps WHERE phone = $1', [phone]);
 
-        // Store OTP
+        // Store OTP in database
         await query(
             'INSERT INTO otps (phone, otp_code, expires_at) VALUES ($1, $2, $3)',
             [phone, otpCode, expiresAt]
         );
 
-        console.log(`📱 OTP for ${phone}: ${otpCode} (dummy)`);
+        console.log(`📱 OTP generated for ${phone}: ${otpCode}`);
+
+        // Send OTP via Fast2SMS
+        const fast2smsKey = process.env.FAST2SMS_API_KEY;
+        
+        try {
+            const smsResponse = await fetch('https://www.fast2sms.com/dev/bulkV2', {
+                method: 'POST',
+                headers: {
+                    'authorization': fast2smsKey,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    route: 'q',
+                    message: `Your Thambioru Tea OTP is ${otpCode}. Valid for 5 minutes. Do not share with anyone.`,
+                    flash: 0,
+                    numbers: phone
+                })
+            });
+            const smsResult = await smsResponse.json();
+            console.log('Fast2SMS response:', smsResult);
+        } catch (smsError) {
+            console.error('Fast2SMS request failed:', smsError);
+            // We can still proceed even if SMS failed to log it, or we could return an error.
+            // returning error might be safer so they know it failed.
+            // return res.status(500).json({ success: false, message: 'Failed to send SMS OTP via Gateway' });
+        }
 
         res.json({
             success: true,
             message: 'OTP sent successfully',
-            // For dev: return OTP in response
+            // ONLY keep this active if you still want the OTP printed to the frontend for easy testing
             ...(process.env.NODE_ENV === 'development' && { otp: otpCode }),
         });
     } catch (error) {

@@ -58,11 +58,11 @@ const seedDatabase = async () => {
         // ─── 3. Seed Sample Employee ───
         const empPin = await bcrypt.hash('1234', 10);
         const empResult = await client.query(`
-            INSERT INTO employees (emp_id, name, mobile, email, address, pin_hash, family_relation, status, rating)
+            INSERT INTO employees (emp_id, name, mobile, email, address, password_hash, family_relation, status, rating)
             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
             ON CONFLICT (mobile) DO NOTHING
             RETURNING id
-        `, ['EMP-001', 'Ravi Kumar', '9361016097', 'ravi@thambioru.com', 'Chennai, Tamil Nadu', empPin, 'Father', 'verified', 4.8]);
+        `, ['EMP-001', 'Ravi Kumar', '9361016097', 'ravi@thambioru.com', 'Chennai, Tamil Nadu', empPin, 'Father', 'Verified', 4.8]);
         console.log('✅ Sample employee seeded (EMP-001 / PIN: 1234)');
 
         // ─── 4. Seed Sample Vehicle ───
